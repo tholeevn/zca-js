@@ -194,3 +194,6 @@ export { ChatTTL } from "./apis/updateAutoDeleteChat.js";
 export { UpdateLangAvailableLanguages } from "./apis/updateLang.js";
 export { UpdateSettingsType } from "./apis/updateSettings.js";
 export * from "./phone-backup/index.js";
+export type { RequestPhoneBackupParams, RequestPhoneBackupResponse } from "./apis/requestPhoneBackup.js";
+export type { DownloadPhoneBackupOptions, DownloadPhoneBackupResponse } from "./apis/downloadPhoneBackup.js";
+export type { GetNoisedIdsParams, GetNoisedIdsResponse } from "./apis/getNoisedIds.js";

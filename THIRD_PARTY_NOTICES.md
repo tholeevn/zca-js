@@ -1,6 +1,6 @@
 # Thông báo phần mềm bên thứ ba
 
-Một phần mã trong `src/phone-backup/` (định dạng ZDB4.0, cách suy khóa AES, giải RSA bằng CRT) được port từ
+Một phần mã trong `src/phone-backup/` (định dạng ZDB4.0, cách suy khóa AES, giải RSA bằng CRT), cùng `src/apis/requestPhoneBackup.ts`, `cancelPhoneBackup.ts`, `getNoisedIds.ts` và ánh xạ sự kiện `phone_backup_event` (từ `pullMobile`, `cancelPullMobile`, `getNoisedIds`, `initializeSyncEvent`) được port từ
 [softtyos/zca-js](https://github.com/softtyos/zca-js), phát hành theo giấy phép MIT dưới đây.
 
 ```

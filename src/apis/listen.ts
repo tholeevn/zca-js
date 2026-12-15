@@ -1,3 +1,4 @@
+import type { PhoneBackupEvent } from "../models/PhoneBackupEvent.js";
 import EventEmitter from "events";
 import WebSocket from "ws";
 import { type FriendEvent, initializeFriendEvent, type TFriendEvent } from "../models/FriendEvent.js";
@@ -73,6 +74,7 @@ interface ListenerEvents {
     group_event: [data: GroupEvent];
     cipher_key: [key: string];
     sync_event: [event: SyncControlEvent];
+    phone_backup_event: [event: PhoneBackupEvent];
 }
 
 export class Listener extends EventEmitter<ListenerEvents> {
@@ -379,6 +381,18 @@ export class Listener extends EventEmitter<ListenerEvents> {
                             );
                             if (friendEvent.isSelf && !this.selfListen) continue;
                             this.emit("friend_event", friendEvent);
+                        } else if (
+                            control.content.act_type == "syncmsgmb" ||
+                            control.content.act_type == "transfer_msg"
+                        ) {
+                            const type = PHONE_BACKUP_EVENT_TYPES[control.content.act as string];
+                            if (!type) continue;
+                            const eventData =
+                                typeof control.content.data == "string"
+                                    ? JSON.parse(control.content.data)
+                                    : control.content.data;
+
+                            this.emit("phone_backup_event", { type, data: eventData ?? {} });
                         } else if (control.content.act_type == "transfer_sync2") {
                             const syncData =
                                 typeof control.content.data == "string"
@@ -643,6 +657,12 @@ export class Listener extends EventEmitter<ListenerEvents> {
         }
     }
 }
+
+const PHONE_BACKUP_EVENT_TYPES: Record<string, PhoneBackupEvent["type"]> = {
+    user_confirm: "USER_CONFIRM",
+    syncmsg_info: "SYNCMSG_INFO",
+    transfer_error: "TRANSFER_ERROR",
+};
 
 function getHeader(buffer: Buffer) {
     if (buffer.byteLength < 4) {
