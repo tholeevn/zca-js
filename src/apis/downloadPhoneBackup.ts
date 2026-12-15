@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { ZaloApiError } from "../Errors/ZaloApiError.js";
 import { apiFactory } from "../utils.js";
 
@@ -67,24 +69,23 @@ export const downloadPhoneBackupFactory = apiFactory<unknown>()((_api, ctx, util
             throw new ZaloApiError("too_large");
         }
 
-        const out = fs.createWriteStream(destPath);
-        const closed = new Promise<void>((resolve, reject) => {
-            out.once("close", resolve);
-            out.once("error", reject);
-        });
         let bytes = 0;
+        const source = res.body as unknown as AsyncIterable<Uint8Array>;
         try {
             // body của fetch gốc là web stream, của node-fetch là stream Node; cả hai đều lặp bất đồng bộ được.
-            for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
-                bytes += chunk.byteLength;
-                if (bytes > o.maxBytes) throw new ZaloApiError("too_large");
-                if (!out.write(chunk)) await new Promise<void>((r) => out.once("drain", r));
-            }
-            out.end();
-            await closed;
+            // pipeline tự hủy mọi đầu khi một đầu lỗi (mở file lỗi, đầy đĩa, abort) nên không treo.
+            await pipeline(
+                Readable.from(source),
+                async function* (chunks: AsyncIterable<Uint8Array>) {
+                    for await (const chunk of chunks) {
+                        bytes += chunk.byteLength;
+                        if (bytes > o.maxBytes) throw new ZaloApiError("too_large");
+                        yield chunk;
+                    }
+                },
+                fs.createWriteStream(destPath),
+            );
         } catch (err) {
-            out.destroy();
-            await closed.catch(() => undefined);
             await fs.promises.rm(destPath, { force: true });
             throw err;
         }

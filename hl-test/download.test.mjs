@@ -83,3 +83,20 @@ test('quá maxBytes ném too_large và xóa file tạm', async () => {
         assert.equal(fs.existsSync(dest), false);
     } finally { server.close(); }
 });
+
+test('thư mục đích không tồn tại: từ chối ngay, không treo, không file', async () => {
+    const { server, url } = await serve((_, res) => res.end(Buffer.alloc(300000, 1)));
+    const unhandled = [];
+    const onUnhandled = (e) => unhandled.push(e);
+    process.on('unhandledRejection', onUnhandled);
+    try {
+        const dest = path.join(os.tmpdir(), 'dl-khong-ton-tai-' + Date.now(), 'out.bin');
+        await assert.rejects(
+            Promise.race([(await makeApi())(url, dest, opts()), new Promise((_, rej) => setTimeout(() => rej(new Error('treo')), 3000))]),
+            (e) => e.message !== 'treo' && e.code === 'ENOENT',
+        );
+        assert.equal(fs.existsSync(dest), false);
+        await new Promise((r) => setTimeout(r, 100));
+        assert.deepEqual(unhandled, []);
+    } finally { process.off('unhandledRejection', onUnhandled); server.close(); }
+});
