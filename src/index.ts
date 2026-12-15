@@ -193,3 +193,4 @@ export { SyncDeviceStatus } from "./apis/syncMessages.js";
 export { ChatTTL } from "./apis/updateAutoDeleteChat.js";
 export { UpdateLangAvailableLanguages } from "./apis/updateLang.js";
 export { UpdateSettingsType } from "./apis/updateSettings.js";
+export * from "./phone-backup/index.js";

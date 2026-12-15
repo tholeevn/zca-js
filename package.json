@@ -13,7 +13,8 @@
     },
     "scripts": {
         "prebuild": "node scripts/buildAPI.js",
-        "build": "rimraf dist && tsc && rollup -c rollup.config.js"
+        "build": "rimraf dist && tsc && rollup -c rollup.config.js",
+        "test:hl": "node --test hl-test/*.test.mjs"
     },
     "repository": {
         "type": "git",
