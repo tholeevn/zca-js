@@ -389,7 +389,7 @@ export async function loginQR(
         // eslint-disable-next-line
     } | null>(async (resolve, reject) => {
         const controller = new AbortController();
-        let qrTimeout: NodeJS.Timer | null = null;
+        let qrTimeout: ReturnType<typeof setTimeout> | null = null;
 
         function cleanUp() {
             controller.abort();

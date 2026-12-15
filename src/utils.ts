@@ -14,7 +14,7 @@ import { GroupEventType } from "./models/GroupEvent.js";
 import type { API } from "./zalo.js";
 import type { AttachmentSource } from "./models/Attachment.js";
 
-export const isBun = typeof Bun !== "undefined";
+export const isBun = typeof (globalThis as { Bun?: unknown }).Bun !== "undefined";
 
 export function hasOwn(obj: Record<string, unknown>, key: string): key is keyof typeof obj {
     return Object.prototype.hasOwnProperty.call(obj, key);

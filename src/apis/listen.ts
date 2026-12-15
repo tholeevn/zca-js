@@ -98,7 +98,7 @@ export class Listener extends EventEmitter<ListenerEvents> {
     private cipherKey?: string;
 
     private selfListen;
-    private pingInterval?: Timer;
+    private pingInterval?: ReturnType<typeof setInterval>;
 
     private id = 0;
     private pendingRequests = new Map<string, PendingRequest>();
